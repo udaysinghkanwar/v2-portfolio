@@ -408,12 +408,12 @@ export const workTimeline: TimelineEntry[] = [
 ];
 
 export const slideshowImages = [
-  { src: "/slideshow/1.png", alt: "Slideshow image 1" },
-  { src: "/slideshow/2.png", alt: "Slideshow image 2" },
-  { src: "/slideshow/3.png", alt: "Slideshow image 3" },
-  { src: "/slideshow/4.png", alt: "Slideshow image 4" },
-  { src: "/slideshow/5.png", alt: "Slideshow image 5" },
-  { src: "/slideshow/6.png", alt: "Slideshow image 6" },
-  { src: "/slideshow/7.png", alt: "Slideshow image 7" },
-  { src: "/slideshow/8.png", alt: "Slideshow image 8" },
+  { src: "/slideshow/1.webp", alt: "Slideshow image 1" },
+  { src: "/slideshow/2.webp", alt: "Slideshow image 2" },
+  { src: "/slideshow/3.webp", alt: "Slideshow image 3" },
+  { src: "/slideshow/4.webp", alt: "Slideshow image 4" },
+  { src: "/slideshow/5.webp", alt: "Slideshow image 5" },
+  { src: "/slideshow/6.webp", alt: "Slideshow image 6" },
+  { src: "/slideshow/7.webp", alt: "Slideshow image 7" },
+  { src: "/slideshow/8.webp", alt: "Slideshow image 8" },
 ];
