@@ -2,11 +2,17 @@
 import { cn } from "@/lib/utils";
 import { BackgroundGradientAnimation } from "./BackgroundGradientAnimation";
 import { GlobeDemo } from "./GridGlobe";
-import Lottie from "react-lottie";
+import { LazyMount } from "./LazyMount";
+import dynamic from "next/dynamic";
 import { useState } from "react";
-import animationData from "@/data/confetti.json";
 import MagicButton from "./MagicButton";
 import { IoCopyOutline } from "react-icons/io5";
+
+// Loaded on demand — keeps react-lottie + lottie-web out of the main bundle.
+const Lottie = dynamic(() => import("react-lottie"), {
+  ssr: false,
+  loading: () => null,
+});
 
 export const BentoGrid = ({
   className,
@@ -47,10 +53,17 @@ export const BentoGridItem = ({
   id?: number;
 }) => {
   const [copied, setCopied] = useState(false);
+  // Starts as null — confetti.json (1.2 MB) only downloads when user clicks.
+  const [animData, setAnimData] = useState<object | null>(null);
 
   const handleCopy = () => {
     navigator.clipboard.writeText("udaykanwar007@gmail.com");
     setCopied(true);
+    if (!animData) {
+      import("@/data/confetti.json").then((m) =>
+        setAnimData(m.default as object)
+      );
+    }
   };
 
   return (
@@ -108,7 +121,11 @@ export const BentoGridItem = ({
             {title}
           </div>
 
-          {id === 2 && <GlobeDemo />}
+          {id === 2 && (
+            <LazyMount rootMargin="400px" className="absolute inset-0">
+              <GlobeDemo />
+            </LazyMount>
+          )}
           {id === 3 && (
             <div className="flex gap-2 lg:gap-1 w-fit absolute top-1 -right-3 lg:-right-1">
               <div className="flex flex-col gap-3 md:gap-3 lg:gap-12">
@@ -139,18 +156,20 @@ export const BentoGridItem = ({
           )}
           {id === 6 && (
             <div className="mt-5 relative">
-              <div className={"absolute -bottom-5 right-0"}>
-                <Lottie
-                  options={{
-                    loop: copied,
-                    autoplay: copied,
-                    animationData,
-                    rendererSettings: {
-                      preserveAspectRatio: "xMidYMid slice",
-                    },
-                  }}
-                />
-              </div>
+              {animData && (
+                <div className={"absolute -bottom-5 right-0"}>
+                  <Lottie
+                    options={{
+                      loop: copied,
+                      autoplay: copied,
+                      animationData: animData,
+                      rendererSettings: {
+                        preserveAspectRatio: "xMidYMid slice",
+                      },
+                    }}
+                  />
+                </div>
+              )}
               <MagicButton
                 title={copied ? "Email Copied" : "Copy Email"}
                 icon={<IoCopyOutline />}

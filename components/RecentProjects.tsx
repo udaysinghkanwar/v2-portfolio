@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 
 import { projects } from "@/data";
 import type { Project } from "@/data";
@@ -12,7 +12,16 @@ const RecentProjects = () => {
   const items = useMemo(() => projects as Project[], []);
 
   return (
-    <div className="py-20" id="projects">
+    <div
+      className="py-20"
+      id="projects"
+      style={
+        {
+          contentVisibility: "auto",
+          containIntrinsicSize: "auto 1200px",
+        } as React.CSSProperties
+      }
+    >
       <h1 className="heading">
         Some of my <span className="text-purple">recent projects</span>
       </h1>

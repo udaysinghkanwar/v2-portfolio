@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Hero from "../components/Hero";
 import { FloatingNav } from "@/components/ui/FloatingNavbar";
 import { FaHome, FaUser, FaProjectDiagram, FaEnvelope } from "react-icons/fa";

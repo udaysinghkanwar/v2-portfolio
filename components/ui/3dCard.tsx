@@ -26,25 +26,67 @@ export const CardContainer = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const [isMouseEntered, setIsMouseEntered] = useState(false);
 
+  // Capability flags: computed once on mount, never reactive.
+  const canTilt = useRef(false);
+  const rafId = useRef<number | null>(null);
+  // Cached bounding rect — computed on mouseenter, invalidated on resize.
+  const cachedRect = useRef<DOMRect | null>(null);
+
+  useEffect(() => {
+    canTilt.current =
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+    const onResize = () => {
+      cachedRect.current = null;
+    };
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      window.removeEventListener("resize", onResize);
+      if (rafId.current !== null) cancelAnimationFrame(rafId.current);
+    };
+  }, []);
+
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!containerRef.current) return;
-    const { left, top, width, height } =
-      containerRef.current.getBoundingClientRect();
-    const x = (e.clientX - left - width / 2) / 25;
-    const y = (e.clientY - top - height / 2) / 25;
-    containerRef.current.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+    if (!canTilt.current || !containerRef.current) return;
+    // Skip if a frame is already scheduled — no need to queue another.
+    if (rafId.current !== null) return;
+
+    const clientX = e.clientX;
+    const clientY = e.clientY;
+
+    rafId.current = requestAnimationFrame(() => {
+      rafId.current = null;
+      // Lazy-init rect inside rAF as a safety fallback.
+      if (!cachedRect.current && containerRef.current) {
+        cachedRect.current = containerRef.current.getBoundingClientRect();
+      }
+      if (!cachedRect.current || !containerRef.current) return;
+      const { left, top, width, height } = cachedRect.current;
+      const x = (clientX - left - width / 2) / 25;
+      const y = (clientY - top - height / 2) / 25;
+      containerRef.current.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+    });
   };
 
-  const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleMouseEnter = (_e: React.MouseEvent<HTMLDivElement>) => {
     setIsMouseEntered(true);
-    if (!containerRef.current) return;
+    // Pre-cache the rect here so mousemove never needs to measure.
+    if (containerRef.current) {
+      cachedRect.current = containerRef.current.getBoundingClientRect();
+    }
   };
 
-  const handleMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleMouseLeave = (_e: React.MouseEvent<HTMLDivElement>) => {
     if (!containerRef.current) return;
     setIsMouseEntered(false);
+    if (rafId.current !== null) {
+      cancelAnimationFrame(rafId.current);
+      rafId.current = null;
+    }
     containerRef.current.style.transform = `rotateY(0deg) rotateX(0deg)`;
   };
+
   return (
     <MouseEnterContext.Provider value={[isMouseEntered, setIsMouseEntered]}>
       <div

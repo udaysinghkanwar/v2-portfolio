@@ -35,10 +35,12 @@ export const BackgroundGradientAnimation = ({
 }) => {
   const interactiveRef = useRef<HTMLDivElement>(null);
 
-  const [curX, setCurX] = useState(0);
-  const [curY, setCurY] = useState(0);
-  const [tgX, setTgX] = useState(0);
-  const [tgY, setTgY] = useState(0);
+  // Use refs instead of state — no React re-renders during the animation loop.
+  const curX = useRef(0);
+  const curY = useRef(0);
+  const tgX = useRef(0);
+  const tgY = useRef(0);
+
   useEffect(() => {
     document.body.style.setProperty(
       "--gradient-background-start",
@@ -58,27 +60,29 @@ export const BackgroundGradientAnimation = ({
     document.body.style.setProperty("--blending-value", blendingValue);
   }, []);
 
+  // Single continuous rAF loop — lerps position and writes directly to DOM.
+  // Zero React state updates during animation.
   useEffect(() => {
-    function move() {
-      if (!interactiveRef.current) {
-        return;
+    if (!interactive) return;
+    let frameId: number;
+
+    const loop = () => {
+      if (interactiveRef.current) {
+        curX.current += (tgX.current - curX.current) / 20;
+        curY.current += (tgY.current - curY.current) / 20;
+        interactiveRef.current.style.transform = `translate(${Math.round(curX.current)}px, ${Math.round(curY.current)}px)`;
       }
-      setCurX(curX + (tgX - curX) / 20);
-      setCurY(curY + (tgY - curY) / 20);
-      interactiveRef.current.style.transform = `translate(${Math.round(
-        curX
-      )}px, ${Math.round(curY)}px)`;
-    }
+      frameId = requestAnimationFrame(loop);
+    };
 
-    move();
-  }, [tgX, tgY]);
+    frameId = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(frameId);
+  }, [interactive]);
 
+  // offsetX/offsetY are relative to the event target — no getBoundingClientRect needed.
   const handleMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
-    if (interactiveRef.current) {
-      const rect = interactiveRef.current.getBoundingClientRect();
-      setTgX(event.clientX - rect.left);
-      setTgY(event.clientY - rect.top);
-    }
+    tgX.current = event.nativeEvent.offsetX;
+    tgY.current = event.nativeEvent.offsetY;
   };
 
   const [isSafari, setIsSafari] = useState(false);

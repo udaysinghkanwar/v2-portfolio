@@ -4,7 +4,15 @@ import { gridItems } from "@/data";
 
 const Grid = () => {
   return (
-    <section className="w-full">
+    <section
+      className="w-full"
+      style={
+        {
+          contentVisibility: "auto",
+          containIntrinsicSize: "auto 1800px",
+        } as React.CSSProperties
+      }
+    >
       <BentoGrid>
         {gridItems.map(
           ({
